@@ -940,16 +940,34 @@ const WEATHER = {
   latitude: 36.1627,
   longitude: -86.7816,
   timezone: 'America/Chicago',
+  /** The night being planned — the forecast is pulled for this date, not today. */
+  date: '2026-12-03',
+  /** The hour the card describes, local 24h. Roughly when the night starts. */
+  hour: 18,
 };
 
 let weatherRequested = false;
 
+function formatHour(hour) {
+  const suffix = hour >= 12 ? 'pm' : 'am';
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+  return `${hour12}:00 ${suffix}`;
+}
+
 function formatClock(iso) {
-  const [hourText, minuteText] = (iso.split('T')[1] ?? '').split(':');
+  const [, time = ''] = iso.split('T');
+  const [hourText, minuteText = '00'] = time.split(':');
   const hour = Number(hourText);
   const suffix = hour >= 12 ? 'pm' : 'am';
   const hour12 = hour % 12 === 0 ? 12 : hour % 12;
   return `${hour12}:${minuteText} ${suffix}`;
+}
+
+/** "thursday" for the planned date, so the card says which night it describes. */
+function planDay() {
+  const date = new Date(`${WEATHER.date}T12:00:00`);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
 }
 
 function weatherTip(rain) {
@@ -961,8 +979,13 @@ function renderWeather(data) {
   const hourly = data?.hourly;
   if (!hourly?.time?.length) throw new Error('weather response missing hourly data');
 
-  // hourly.time[0] is midnight local, so index 17 is the 5:00 pm slot.
-  const slot = Math.min(17, hourly.time.length - 1);
+  // The pull covers the plan's own date, so find that day's slot for the hour
+  // the night starts instead of assuming a fixed index.
+  const stamp = `${WEATHER.date}T${String(WEATHER.hour).padStart(2, '0')}:00`;
+  let slot = hourly.time.indexOf(stamp);
+  if (slot < 0) slot = hourly.time.findIndex((time) => time.endsWith(stamp.slice(10)));
+  if (slot < 0) slot = 0;
+
   const temp = Math.round(hourly.temperature_2m[slot]);
   const feels = Math.round(hourly.apparent_temperature[slot]);
   const rain = Math.round(hourly.precipitation_probability?.[slot] ?? 0);
@@ -972,7 +995,7 @@ function renderWeather(data) {
     <div class="weather-main">
       <span class="weather-temp">${temp}&deg;</span>
       <div class="weather-side">
-        <span class="weather-at">at 5:00 pm</span>
+        <span class="weather-at">${planDay()} &middot; at ${formatHour(WEATHER.hour)}</span>
         <span class="weather-feels">feels like ${feels}&deg;</span>
       </div>
     </div>
@@ -995,11 +1018,16 @@ async function loadWeather() {
     daily: 'sunset',
     temperature_unit: 'fahrenheit',
     timezone: WEATHER.timezone,
-    forecast_days: '1',
+    start_date: WEATHER.date,
+    end_date: WEATHER.date,
   });
 
   try {
-    const response = await fetch(`https://api.open-meteo.com/v1/forecast?${query}`);
+    // Always ask for a fresh forecast; a stale cached card would be worse than
+    // a slower one on the one night it matters.
+    const response = await fetch(`https://api.open-meteo.com/v1/forecast?${query}`, {
+      cache: 'no-store',
+    });
     if (!response.ok) throw new Error(`weather request failed: ${response.status}`);
     renderWeather(await response.json());
   } catch (error) {
@@ -1021,7 +1049,7 @@ function showPlan() {
 
 function openLightbox(src, label) {
   ui.lightboxImg.src = src;
-  ui.lightboxImg.alt = label ? `${label} menu` : 'menu';
+  ui.lightboxImg.alt = label || 'Date night flyer';
   ui.lightbox.hidden = false;
 }
 
@@ -1115,9 +1143,10 @@ async function start() {
   ui.planOpen.addEventListener('click', showPlan);
   ui.lightbox.addEventListener('click', closeLightbox);
 
-  ui.plan.addEventListener('click', (event) => {
-    const thumb = event.target.closest('.menu-thumb');
-    if (thumb) openLightbox(thumb.dataset.full, thumb.dataset.label);
+  // Anything carrying data-full — the flyer — opens the lightbox.
+  ui.reveal.addEventListener('click', (event) => {
+    const target = event.target.closest('[data-full]');
+    if (target) openLightbox(target.dataset.full, target.dataset.label);
   });
 
   document.addEventListener('keydown', (event) => {

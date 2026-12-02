@@ -163,7 +163,7 @@ Solving the riddle doesn't show a "you win" modal — it fades the board out and
 
 1. **snow.** `#snowfall` is a canvas, not a CSS loop. Each of up to 170 flakes gets its own size, fall speed, sway and shimmer, so it reads as weather instead of a loop of dots; one soft sprite is drawn at every size rather than building a gradient per flake. The loop stops while the tab is hidden, and `prefers-reduced-motion: reduce` gets a single still frame — a snow globe, not a blizzard.
 2. **the flyer.** `assets/datenight_flyer.webp` drifts in over the snow. It arrived as a WebP, so the extension matches the payload; a host would otherwise serve it as `image/jpeg` and leave the browser to sniff.
-3. **the plan.** The itinerary sits under the flyer in the same scroll and fades up once the flyer has had its moment, so a swipe — or `see the plan` — lands on the timeline, the forecast and the menus.
+3. **the plan.** The itinerary sits under the flyer in the same scroll and fades up once the flyer has had its moment, so a swipe — or `see the plan` — lands on the timeline and the forecast.
 
 Timing lives in two constants in `game.js`:
 - `REVEAL_DELAY` (1400 ms) — how long the winning row stays on screen before the fade
@@ -171,9 +171,21 @@ Timing lives in two constants in `game.js`:
 
 ## The itinerary
 
-`#plan` is the standard plan screen: a timeline, a live forecast for Nashville from Open-Meteo (fetched once, when the reveal opens), the menu picks, and thumbnails that open a click-to-zoom lightbox. Everything is static markup and CSS except the forecast; the menus are `assets/happy-hour-1.png`, `menu-1.png` and `menu-2.png`.
+`#plan` is the plan screen: a loose timeline (pickup around 5:30, skating at The Outfield, dinner at Dicey's, dessert at Culture Club, a possible Landry & LJ cameo, home around 8:30), one caveat line about the skate slot deciding the order, and a live forecast. Tapping the flyer above opens it full size in the lightbox.
 
-The timeline, picks and menus still describe the previous dinner at answer. — they are the standard plan, unchanged. Swap that markup for the flyer's spots if tonight's plan should replace it.
+The forecast is pulled for the plan's own night, not for today. `WEATHER` in `game.js` carries the date and hour:
+
+```js
+const WEATHER = {
+  latitude: 36.1627,
+  longitude: -86.7816,
+  timezone: 'America/Chicago',
+  date: '2026-12-03', // the night being planned
+  hour: 18,           // the hour the card describes, local 24h
+};
+```
+
+`loadWeather()` sends `start_date`/`end_date` for that date and `renderWeather()` picks the matching hourly slot, so the card reads *"thursday · at 6:00 pm"* rather than whatever hour the page happened to be opened. For a new date night, change those two fields and the copy in `#plan`; nothing else needs touching.
 
 ## Files
 
@@ -184,12 +196,11 @@ The timeline, picks and menus still describe the previous dinner at answer. — 
 | `game.js` | Model loading, embeddings, scoring, game state, snow, reveal, weather |
 | `word-forms.js` | Inflection collapsing — shared by the game and the build so they can't drift |
 | `scripts/build-ranks.mjs` | Builds `assets/ranks.txt` — the literal rank vocabulary |
-| `assets/datenight_flyer.webp` | The flyer that appears after the win |
+| `assets/datenight_flyer.webp` | The flyer that appears after the win — tap it to zoom |
 | `assets/ranks.txt` | 10,000 words sorted by similarity to the answer (the rank table) |
 | `assets/words.txt` | ENABLE word list used to reject misspellings |
 | `assets/word-frequency.txt` | Frequency-ordered words: typo resolution + rank vocabulary source |
-| `assets/happy-hour-1.png`, `menu-1.png`, `menu-2.png` | Menu thumbnails for the itinerary |
-| `assets/tulips.svg`, `assets/answer.png`, `assets/*.pdf` | Leftovers from previous rewards. Nothing in the current build references them. |
+| `assets/tulips.svg`, `assets/answer.png`, `assets/happy-hour-1.png`, `assets/menu-*.png`, `assets/*.pdf` | Leftovers from previous rewards. Nothing in the current build references them. |
 
 ## Easter eggs
 

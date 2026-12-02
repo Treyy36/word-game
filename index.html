@@ -74,7 +74,13 @@
         <p class="reveal-kicker">you won</p>
         <h2 class="reveal-title">a date on the ice</h2>
         <div class="reveal-rule" aria-hidden="true"></div>
-        <figure class="flyer">
+        <button
+          class="flyer"
+          type="button"
+          data-full="assets/datenight_flyer.webp"
+          data-label="date night flyer"
+          aria-label="Enlarge the date night flyer"
+        >
           <img
             src="assets/datenight_flyer.webp"
             alt="Date night flyer"
@@ -82,7 +88,7 @@
             height="2240"
             draggable="false"
           />
-        </figure>
+        </button>
         <p class="reveal-sub">skating <span class="reveal-dot">&middot;</span> then the rest of the night</p>
         <button id="plan-open" class="reveal-cta" type="button">see the plan</button>
       </div>
@@ -97,72 +103,60 @@
 
         <ol class="timeline">
           <li class="tl">
-            <span class="tl-time">4:40<span>pm</span> &ndash; 5:00<span>pm</span></span>
+            <span class="tl-time">5:30<span>pm</span></span>
             <div class="tl-body">
               <h3>pickup</h3>
+              <p>eta around 5:30</p>
             </div>
           </li>
           <li class="tl">
-            <span class="tl-time">5:00<span>pm</span> &ndash; 5:45<span>pm</span></span>
+            <span class="tl-time">first</span>
             <div class="tl-body">
-              <h3>dinner at answer.</h3>
-              <p>we&rsquo;ll be there during happy hour (4:15&ndash;6:00), so both menus are fair game</p>
+              <h3>ice skating</h3>
+              <p>
+                The Rink Under the Giant Guitar at The Outfield &middot; 416 Chestnut St
+                &mdash; 45-minute timed session
+              </p>
             </div>
           </li>
           <li class="tl">
-            <span class="tl-time">after</span>
+            <span class="tl-time">then</span>
             <div class="tl-body">
-              <h3>dessert at home</h3>
-              <p>decaf cappuccinos, cookies, ice cream</p>
+              <h3>dinner at dicey&rsquo;s</h3>
+              <p>Dicey&rsquo;s Pizza &amp; Tavern &middot; 425 Chestnut St &mdash; tavern-style pizza</p>
             </div>
           </li>
           <li class="tl">
-            <span class="tl-time">evening</span>
+            <span class="tl-time">then</span>
             <div class="tl-body">
-              <h3>vision quest &amp; catan</h3>
+              <h3>dessert at culture club</h3>
+              <p>frozen Greek yogurt &middot; 1212 Martin St &middot; closes 9:00 pm</p>
+            </div>
+          </li>
+          <li class="tl">
+            <span class="tl-time">maybe</span>
+            <div class="tl-body">
+              <h3>landry &amp; lj cameo</h3>
+              <p>potential guest appearance</p>
+            </div>
+          </li>
+          <li class="tl">
+            <span class="tl-time">~8:30<span>pm</span></span>
+            <div class="tl-body">
+              <h3>home</h3>
             </div>
           </li>
         </ol>
+
+        <p class="plan-note">
+          timed entry &mdash; if our skate slot is 7:00 pm or later, dessert comes first.
+        </p>
 
         <section class="card">
           <h3 class="card-title">the weather</h3>
           <div id="weather-body" class="weather-body">
             <p class="weather-loading">checking nashville&hellip;</p>
           </div>
-        </section>
-
-        <section class="card">
-          <h3 class="card-title">my picks</h3>
-          <div class="picks">
-            <div class="pick-group">
-              <span class="pick-label">dinner menu <em>&mdash; in red</em></span>
-              <p class="pick-items">trout &middot; chicken &middot; burger</p>
-            </div>
-            <div class="pick-group">
-              <span class="pick-label">happy hour <em>&mdash; in green</em></span>
-              <p class="pick-items">potatoes &middot; dip &middot; peppers &middot; asparagus</p>
-            </div>
-          </div>
-          <p class="card-note">happy hour pricing is bar-top only</p>
-        </section>
-
-        <section class="card">
-          <h3 class="card-title">the menus</h3>
-          <div class="menu-grid">
-            <button class="menu-thumb" type="button" data-full="assets/happy-hour-1.png" data-label="happy hour">
-              <img src="assets/happy-hour-1.png" alt="Happy hour menu" loading="lazy" />
-              <span>happy hour</span>
-            </button>
-            <button class="menu-thumb" type="button" data-full="assets/menu-1.png" data-label="dinner">
-              <img src="assets/menu-1.png" alt="Dinner menu" loading="lazy" />
-              <span>dinner</span>
-            </button>
-            <button class="menu-thumb" type="button" data-full="assets/menu-2.png" data-label="drinks">
-              <img src="assets/menu-2.png" alt="Drinks menu" loading="lazy" />
-              <span>drinks</span>
-            </button>
-          </div>
-          <p class="card-note">tap a menu to read it</p>
         </section>
       </div>
     </section>

@@ -493,9 +493,15 @@ html.revealed .app {
 .reveal.is-visible .winter-inner > *:nth-child(5) { transition-delay: 1.9s; }
 .reveal.is-visible .winter-inner > *:nth-child(6) { transition-delay: 2.2s; }
 
-/* The flyer lands after the snow starts, lit from behind. */
+/* The flyer is a button so tapping it opens the full-size version. */
 .flyer {
   margin: 0 0 20px;
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .flyer img {
@@ -668,6 +674,13 @@ html.revealed .app {
   color: var(--muted);
 }
 
+/* One line of caveat under the timeline, quieter than a card. */
+.plan-note {
+  margin: 0 0 18px;
+  font-size: 0.78rem;
+  color: #6f7f93;
+}
+
 /* Cards */
 
 .card {
@@ -685,37 +698,6 @@ html.revealed .app {
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: #7f8ea3;
-}
-
-.card-note {
-  margin: 16px 0 0;
-  font-size: 0.76rem;
-  color: #5f6c80;
-}
-
-/* Picks */
-
-.picks {
-  display: grid;
-  gap: 18px;
-}
-
-.pick-label {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 0.82rem;
-  color: #c2cede;
-}
-
-.pick-label em {
-  font-style: normal;
-  color: #6f7f93;
-}
-
-.pick-items {
-  margin: 0;
-  font-size: 0.95rem;
-  color: #e9eff8;
 }
 
 /* Weather */
@@ -790,42 +772,6 @@ html.revealed .app {
   margin: 18px 0 0;
   font-size: 0.85rem;
   color: #a9c8ff;
-}
-
-/* Menus */
-
-.menu-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
-.menu-thumb {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  padding: 8px;
-  font: inherit;
-  font-size: 0.7rem;
-  color: var(--muted);
-  text-align: center;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  cursor: zoom-in;
-  transition: border-color 0.18s ease, background 0.18s ease;
-}
-
-.menu-thumb:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.25);
-}
-
-.menu-thumb img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 6px;
 }
 
 /* Lightbox */
