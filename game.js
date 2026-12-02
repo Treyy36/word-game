@@ -982,9 +982,9 @@ function planDay() {
   return date.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
 }
 
+/** Only worth a line when the weather actually changes the plan. */
 function weatherTip(rain) {
-  if (rain >= 40) return 'rain is likely — bring an umbrella.';
-  return 'cool evening — perfect for a cardigan ;)';
+  return rain >= 40 ? 'rain is likely — bring an umbrella.' : '';
 }
 
 function renderWeather(data) {
@@ -1002,6 +1002,7 @@ function renderWeather(data) {
   const feels = Math.round(hourly.apparent_temperature[slot]);
   const rain = Math.round(hourly.precipitation_probability?.[slot] ?? 0);
   const sunset = data.daily?.sunset?.[0];
+  const tip = weatherTip(rain);
 
   ui.weatherBody.innerHTML = `
     <div class="weather-main">
@@ -1015,7 +1016,7 @@ function renderWeather(data) {
       <li><span>rain</span><strong>${rain}%</strong></li>
       ${sunset ? `<li><span>sunset</span><strong>${formatClock(sunset)}</strong></li>` : ''}
     </ul>
-    <p class="weather-tip">${weatherTip(rain)}</p>
+    ${tip ? `<p class="weather-tip">${tip}</p>` : ''}
   `;
 }
 
