@@ -173,7 +173,7 @@ Timing lives in three constants in `game.js`:
 
 ## The itinerary
 
-`#plan` is the plan screen: a loose timeline (pickup around 5:30, skating at The Outfield, dinner at Dicey's, dessert at Culture Club, a possible Landry & LJ cameo, home around 8:30), one caveat line about the skate slot deciding the order, and a live forecast. Tapping the poster stub above opens the flyer full size in the lightbox.
+`#plan` is the plan screen: a loose timeline (pickup around 5:30, skating at The Outfield, dinner at Dicey's, dessert at Culture Club, a possible Landry & LJ cameo, home around 8:30), a heads-up that skating slots are first come, first served with online reservations so the order flexes, and a live forecast. Tapping the poster stub above opens the flyer full size in the lightbox.
 
 The forecast is pulled for the plan's own night, not for today. `WEATHER` in `game.js` carries the date and hour:
 

@@ -793,8 +793,19 @@ html.revealed .app {
 /* One line of caveat under the timeline, quieter than a card. */
 .plan-note {
   margin: 0 0 18px;
-  font-size: 0.78rem;
-  color: #6f7f93;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.plan-note-label {
+  display: inline-block;
+  margin-right: 7px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #a9c8ff;
 }
 
 /* Cards */
