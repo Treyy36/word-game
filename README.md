@@ -162,18 +162,18 @@ That path uses the fallback curve, since the shipped table was built for a diffe
 Solving the riddle doesn't show a "you win" modal — it fades the board out and hands over the night in three beats:
 
 1. **snow.** `#snowfall` is a canvas, not a CSS loop. Each of up to 170 flakes gets its own size, fall speed, sway and shimmer, so it reads as weather instead of a loop of dots; one soft sprite is drawn at every size rather than building a gradient per flake. The loop stops while the tab is hidden, and `prefers-reduced-motion: reduce` gets a single still frame — a snow globe, not a blizzard.
-2. **the poster.** `assets/datenight_flyer.webp` drifts in over the snow and then keeps moving: a slow float (`flyer-drift`) and a sweep of light across it (`flyer-sweep`). It arrived as a WebP, so the extension matches the payload; a host would otherwise serve it as `image/jpeg` and leave the browser to sniff.
-3. **the hand-off.** `PLAN_DELAY` later `.reveal` gains `is-plan`: the copy fades and collapses, `.winter-stage` releases its `100dvh`, and the poster shrinks into a stub while the itinerary rises into the space it leaves. The same `<img>` does both jobs, so there is no second copy to cross-fade — and the stub is still a button that opens the flyer full size.
-4. **the plan.** The itinerary's heading, timeline and forecast are already in the same scroll, so they simply arrive under the poster instead of below a separate screen.
+2. **the poster.** `assets/datenight_flyer.webp` fills the screen over the snow and keeps moving: a slow float (`flyer-drift`) and a sweep of light across it (`flyer-sweep`). It arrived as a WebP, so the extension matches the payload; a host would otherwise serve it as `image/jpeg` and leave the browser to sniff.
+3. **the hand-off.** `PLAN_DELAY` later `.reveal` gains `is-plan`: the whole poster — copy, button and image — fades, blurs and drifts up a touch while the itinerary fades in underneath, so the two cross-dissolve in place. The stage is absolutely positioned over the plan, so nothing has to move or collapse and the plan is never seen sliding through empty space.
+4. **the plan.** Scrolling is locked while the poster owns the screen and handed to the plan at the hand-off; the timeline and forecast are already in place when it arrives.
 
 Timing lives in three constants in `game.js`:
 - `REVEAL_DELAY` (1400 ms) — how long the winning row stays on screen before the fade
 - `WEATHER_DELAY` (2600 ms) — when the forecast request fires, as the plan starts fading in
-- `PLAN_DELAY` (4200 ms) — when the poster hands off to the plan. `see the plan` triggers it early, and the hand-off is skipped if the player already scrolled past the poster. Under `prefers-reduced-motion` it happens immediately.
+- `PLAN_DELAY` (4200 ms) — when the poster hands off to the plan. `see the plan` triggers it early, and under `prefers-reduced-motion` it happens immediately.
 
 ## The itinerary
 
-`#plan` is the plan screen: a loose timeline (pickup around 5:30, skating at The Outfield, dinner at Dicey's, dessert at Culture Club, a possible Landry & LJ cameo, home around 8:30), a heads-up that skating slots are first come, first served with online reservations so the order flexes, and a live forecast. Tapping the poster stub above opens the flyer full size in the lightbox.
+`#plan` is the plan screen: a loose timeline (pickup around 5:30, skating at The Outfield, dinner at Dicey's, dessert at Culture Club, a possible Landry & LJ cameo, home around 8:30), a heads-up that skating slots are first come, first served with online reservations so the order flexes, and a live forecast.
 
 The forecast is pulled for the plan's own night, not for today. `WEATHER` in `game.js` carries the date and hour:
 
@@ -193,12 +193,12 @@ const WEATHER = {
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Markup: board, HUD, loader overlay, winter reveal, itinerary, lightbox |
+| `index.html` | Markup: board, HUD, loader overlay, winter reveal, itinerary |
 | `styles.css` | Dark theme, closeness colour tiers, the winter scene, the itinerary |
 | `game.js` | Model loading, embeddings, scoring, game state, snow, reveal, weather |
 | `word-forms.js` | Inflection collapsing — shared by the game and the build so they can't drift |
 | `scripts/build-ranks.mjs` | Builds `assets/ranks.txt` — the literal rank vocabulary |
-| `assets/datenight_flyer.webp` | The flyer that appears after the win — tap it to zoom |
+| `assets/datenight_flyer.webp` | The poster shown full-size after the win, then faded away |
 | `assets/ranks.txt` | 10,000 words sorted by similarity to the answer (the rank table) |
 | `assets/words.txt` | ENABLE word list used to reject misspellings |
 | `assets/word-frequency.txt` | Frequency-ordered words: typo resolution + rank vocabulary source |

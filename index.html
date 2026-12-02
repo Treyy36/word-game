@@ -73,14 +73,7 @@
       <div class="winter-inner">
         <p class="reveal-kicker">you won</p>
         <h2 class="reveal-title">a date on the ice</h2>
-        <div class="reveal-rule" aria-hidden="true"></div>
-        <button
-          class="flyer"
-          type="button"
-          data-full="assets/datenight_flyer.webp"
-          data-label="date night flyer"
-          aria-label="Enlarge the date night flyer"
-        >
+        <figure class="flyer">
           <img
             src="assets/datenight_flyer.webp"
             alt="Date night flyer"
@@ -88,7 +81,7 @@
             height="2240"
             draggable="false"
           />
-        </button>
+        </figure>
         <p class="reveal-sub">skating <span class="reveal-dot">&middot;</span> then the rest of the night</p>
         <button id="plan-open" class="reveal-cta" type="button">see the plan</button>
       </div>
@@ -164,10 +157,6 @@
       </div>
     </section>
   </section>
-
-  <div id="lightbox" class="lightbox" hidden>
-    <img id="lightbox-img" alt="" />
-  </div>
 
   <script type="module" src="game.js"></script>
 </body>

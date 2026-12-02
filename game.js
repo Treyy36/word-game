@@ -85,8 +85,6 @@ const ui = {
   snow: document.getElementById('snowfall'),
   planOpen: document.getElementById('plan-open'),
   weatherBody: document.getElementById('weather-body'),
-  lightbox: document.getElementById('lightbox'),
-  lightboxImg: document.getElementById('lightbox-img'),
 };
 
 /* -------------------------------------------------------------------------- */
@@ -783,19 +781,15 @@ function showReveal() {
     requestAnimationFrame(() => ui.reveal.classList.add('is-visible'));
   });
 
-  // Snow starts with the scene; the flyer drifts in over it and the itinerary
-  // follows underneath.
+  // Snow starts with the scene; the poster holds it, then dissolves into the
+  // plan that is already sitting underneath.
   startSnow();
   setTimeout(loadWeather, WEATHER_DELAY);
 
-  // After the poster has had its moment it shrinks into a stub and the plan
-  // rises into the space it leaves. Scrolling early skips the hand-off.
   if (reduceMotion.matches) {
     enterPlan();
   } else {
-    setTimeout(() => {
-      if (ui.reveal.scrollTop < 24) enterPlan();
-    }, PLAN_DELAY);
+    setTimeout(enterPlan, PLAN_DELAY);
   }
 }
 
@@ -1063,17 +1057,6 @@ function showPlan() {
   enterPlan();
 }
 
-function openLightbox(src, label) {
-  ui.lightboxImg.src = src;
-  ui.lightboxImg.alt = label || 'Date night flyer';
-  ui.lightbox.hidden = false;
-}
-
-function closeLightbox() {
-  ui.lightbox.hidden = true;
-  ui.lightboxImg.removeAttribute('src');
-}
-
 async function handleGuess(event) {
   event.preventDefault();
   if (gameOver || busy || !answerVector) return;
@@ -1157,17 +1140,6 @@ async function start() {
   ui.form.addEventListener('submit', handleGuess);
 
   ui.planOpen.addEventListener('click', showPlan);
-  ui.lightbox.addEventListener('click', closeLightbox);
-
-  // Anything carrying data-full — the flyer — opens the lightbox.
-  ui.reveal.addEventListener('click', (event) => {
-    const target = event.target.closest('[data-full]');
-    if (target) openLightbox(target.dataset.full, target.dataset.label);
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !ui.lightbox.hidden) closeLightbox();
-  });
 
   // Starts downloading immediately; awaited before the input unlocks.
   const wordListsLoad = loadWordLists();
