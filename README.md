@@ -2,7 +2,7 @@
 
 A small browser word game in the style of [Contexto](https://contexto.me): guess the secret word, and every guess gets a **literal rank** — the number of the 10,000 most common English words that sit closer in *meaning* to the answer, plus one. Pure HTML/CSS/JS: no server, no API keys, nothing to compile at runtime.
 
-The answer is hard-coded to `"tulip"` in `game.js`.
+The answer is hard-coded to `"skating"` in `game.js`.
 
 ## Run it
 
@@ -37,17 +37,18 @@ Pages rebuilds automatically in about 30 seconds. `.nojekyll` keeps Jekyll from 
 
 The rank is a real position, not a curve. `assets/ranks.txt` ships those 10,000 words already sorted by similarity to the answer, so scoring a guess is just finding where it slots in.
 
-| rank | example vs `"tulip"` | |
+| rank | example vs `"skating"` | |
 | --- | --- | --- |
-| 1 | `tulip` | exact match |
-| 2 | `flower` | one word is closer |
-| 3 | `bloom` | |
-| 5 | `petal` | |
-| 7 | `bouquet` | |
-| 30 | `blush` | last hand-pinned rank |
-| 248 | `pizza` | |
-| 801 | `dog` | |
-| 4,177 | `question` | |
+| 1 | `skate` | exact match |
+| 2 | `rink` | one word is closer |
+| 3 | `hockey` | |
+| 5 | `puck` | |
+| 10 | `snow` | |
+| 30 | `medal` | last hand-pinned rank |
+| 31 | `ice` | an easter egg — never shown as a rank |
+| 1,132 | `pizza` | |
+| 3,379 | `question` | |
+| 4,099 | `dog` | |
 
 Only the answer — or an inflection of it — can reach rank 1; every other guess starts at 2 or worse. Guesses *outside* the 10,000 are still embedded in the browser and slotted into the same ordered list, so the count stays honest.
 
@@ -55,7 +56,7 @@ Each new guess is **pinned to the top** of the board so it never gets lost, and 
 
 ### Reloads don't reset the round
 
-Every guess is mirrored into `localStorage` under `trey-texto:v1:<answer>`, so a reload rebuilds the board exactly as it was — same rows, same order, same pinned guess, same counts. That is what saves a phone player: flicking back up to the input can trigger a pull-to-refresh, and without this it silently threw the round away. A finished round comes back with the bouquet already on screen.
+Every guess is mirrored into `localStorage` under `trey-texto:v1:<answer>`, so a reload rebuilds the board exactly as it was — same rows, same order, same pinned guess, same counts. That is what saves a phone player: flicking back up to the input can trigger a pull-to-refresh, and without this it silently threw the round away. A finished round comes back with the winter scene already on screen.
 
 The key contains the answer, so changing the word starts a clean board and `?word=` keeps its own progress. Storage failures (private mode, full quota) are swallowed — the game plays fine, it just won't survive a reload.
 
@@ -65,7 +66,7 @@ The key contains the answer, so changing the word starts a clean board and `?wor
 
 Rank *N* has to name a word the game will actually show. That fails in one way: if two entries are the same base form, guessing either one collapses onto the other, and the loser's rank can never appear — the sequence reads 1, 4, 6, 8 with holes in it.
 
-So the vocabulary holds **one slot per base form**: `tulips` collapses to `tulip` and is dropped from the table, so it can never eat a rank the board is unable to show. `build-ranks.mjs` asserts the invariant and fails loudly if it ever breaks:
+So the vocabulary holds **one slot per base form**: `skates` collapses to `skate` and is dropped from the table, so it can never eat a rank the board is unable to show. `build-ranks.mjs` asserts the invariant and fails loudly if it ever breaks:
 
 ```
 Duplicate base forms survived dedupe — dead ranks would come back.
@@ -80,11 +81,19 @@ Ranks 1–30 are the ones a player actually sees and talks about, so they are pi
 
 ```js
 const TOP_WORD_PINS = {
-  tulip: ['tulip', 'flower', 'bloom', /* … */ 'blush'],
+  skating: ['skate', 'rink', 'hockey', /* … */ 'medal'],
 };
 ```
 
-The pins exist because the model is weak on bare nouns: sorted by similarity alone, `tulip`'s neighbours come out as `tummy`, `tut`, `turd`, `tux`, and a slur lands at rank 30. Pinning puts the words a player would actually try — `flower`, `rose`, `bouquet`, `vase` — where they belong.
+The pins exist because the model is weak on bare nouns. For `skating` the raw
+ordering starts sensibly — `skate`, `rink`, `skateboard`, `hockey` — but `skid`,
+`ankle`, `gymnastic`, `ballet`, `chess` and `slam` follow, and `glide` does not
+arrive until rank 23. Pinning puts the words a player would actually try —
+`blade`, `puck`, `winter`, `snow`, `frozen`, `pond` — where they belong.
+
+`ice` is deliberately left out of the list: it is an easter egg in `game.js`, so
+pinning it would leave a rank no guess could ever show. It falls to rank 31 by
+similarity, just under the pins.
 
 The build rejects a list that doesn't start with the answer, names a word outside the vocabulary, contains a duplicate, or contains anything that isn't already a base form.
 
@@ -100,15 +109,15 @@ The build rejects a list that doesn't start with the answer, names a word outsid
 cd scripts
 npm install
 node build-ranks.mjs                # answer = "answer", 10,000 words
-node build-ranks.mjs tulip          # the shipped answer
-node build-ranks.mjs tulip 20000    # same answer, bigger vocabulary
+node build-ranks.mjs skating        # the shipped answer
+node build-ranks.mjs skating 20000  # same answer, bigger vocabulary
 ```
 
 The whole build takes about 10 seconds. A bigger vocabulary means bigger numbers and finer discrimination; 10,000 keeps the table under 200 KB while separating the top of the list cleanly.
 
 ### If the table is missing
 
-`?word=` changes the answer, which invalidates every number in the table. `loadRankTable()` reads the header (`#answer=tulip size=10000`) and refuses a table built for a different word, logging a warning and falling back to the old exponential curve:
+`?word=` changes the answer, which invalidates every number in the table. `loadRankTable()` reads the header (`#answer=skating size=10000`) and refuses a table built for a different word, logging a warning and falling back to the old exponential curve:
 
 ```js
 rank = exp(RANK_K * (1 - closeness))   // SIM_MIN = 0.1, RANK_K = 9
@@ -128,7 +137,7 @@ With the table loaded, the thing worth tuning is instead the vocabulary size and
 ## Changing the answer
 
 ```js
-const ANSWER = (params.get('word') || 'tulip').trim().toLowerCase();
+const ANSWER = (params.get('word') || 'skating').trim().toLowerCase();
 ```
 
 Edit that literal, then rebuild the rank table so the numbers describe the new word:
@@ -150,38 +159,37 @@ That path uses the fallback curve, since the shipped table was built for a diffe
 
 ## The ending
 
-Solving the riddle doesn't show a "you win" modal — it fades the board out and reveals the prize over a full-bleed illustration:
+Solving the riddle doesn't show a "you win" modal — it fades the board out and hands over the night in three beats:
 
-```
-you won
-a bouquet of tulips
-tulip.
-fresh cut · wrapped in paper · for you
-```
+1. **snow.** `#snowfall` is a canvas, not a CSS loop. Each of up to 170 flakes gets its own size, fall speed, sway and shimmer, so it reads as weather instead of a loop of dots; one soft sprite is drawn at every size rather than building a gradient per flake. The loop stops while the tab is hidden, and `prefers-reduced-motion: reduce` gets a single still frame — a snow globe, not a blizzard.
+2. **the flyer.** `assets/datenight_flyer.webp` drifts in over the snow. It arrived as a WebP, so the extension matches the payload; a host would otherwise serve it as `image/jpeg` and leave the browser to sniff.
+3. **the plan.** The itinerary sits under the flyer in the same scroll and fades up once the flyer has had its moment, so a swipe — or `see the plan` — lands on the timeline, the forecast and the menus.
 
-`assets/tulips.svg` is the backdrop. It fills the screen (`background-size: cover`) with the same slow 11s drift, and the scrim is a dark wash centred on the words rather than a uniform dim, so the petals keep their colour while the type stays legible.
-
-Timing lives in one constant in `game.js`:
+Timing lives in two constants in `game.js`:
 - `REVEAL_DELAY` (1400 ms) — how long the winning row stays on screen before the fade
+- `PLAN_DELAY` (2900 ms) — when the forecast request fires; the CSS `transition-delay` on `.plan` matches it
 
-## The card
+## The itinerary
 
-The `read the card` button opens the note that came with the bouquet: a cream card on a dark backdrop with a short message and a signature. It is plain markup (`#note` in `index.html`, `.note-card` in `styles.css`) — no assets, no network.
+`#plan` is the standard plan screen: a timeline, a live forecast for Nashville from Open-Meteo (fetched once, when the reveal opens), the menu picks, and thumbnails that open a click-to-zoom lightbox. Everything is static markup and CSS except the forecast; the menus are `assets/happy-hour-1.png`, `menu-1.png` and `menu-2.png`.
+
+The timeline, picks and menus still describe the previous dinner at answer. — they are the standard plan, unchanged. Swap that markup for the flyer's spots if tonight's plan should replace it.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Markup: board, HUD, loader overlay, reveal scene, the card |
-| `styles.css` | Dark theme, closeness colour tiers, animations |
-| `game.js` | Model loading, embeddings, scoring, game state, the reveal |
+| `index.html` | Markup: board, HUD, loader overlay, winter reveal, itinerary, lightbox |
+| `styles.css` | Dark theme, closeness colour tiers, the winter scene, the itinerary |
+| `game.js` | Model loading, embeddings, scoring, game state, snow, reveal, weather |
 | `word-forms.js` | Inflection collapsing — shared by the game and the build so they can't drift |
 | `scripts/build-ranks.mjs` | Builds `assets/ranks.txt` — the literal rank vocabulary |
-| `assets/tulips.svg` | Full-bleed bouquet backdrop for the reveal |
+| `assets/datenight_flyer.webp` | The flyer that appears after the win |
 | `assets/ranks.txt` | 10,000 words sorted by similarity to the answer (the rank table) |
 | `assets/words.txt` | ENABLE word list used to reject misspellings |
 | `assets/word-frequency.txt` | Frequency-ordered words: typo resolution + rank vocabulary source |
-| `assets/answer.png`, `assets/*.pdf`, `assets/*.png` (menus) | Leftovers from the previous dinner-date reward. Nothing in the current build references them. |
+| `assets/happy-hour-1.png`, `menu-1.png`, `menu-2.png` | Menu thumbnails for the itinerary |
+| `assets/tulips.svg`, `assets/answer.png`, `assets/*.pdf` | Leftovers from previous rewards. Nothing in the current build references them. |
 
 ## Easter eggs
 
@@ -194,15 +202,16 @@ const EASTER_EGGS = new Map([
   ['rat', 'Berkley'],
   ['berkley', 'rat'],
   ['baby', ';)'],
+  ['ice', 'yes, but no'],
 ]);
 ```
 
-They are checked before word validation, so they work even for names that aren't in the dictionary. Egg rows are prepended to the board, carry no rank, and don't affect the closest-rank stat.
+They are checked before word validation, so they work even for names that aren't in the dictionary. Egg rows are prepended to the board, carry no rank, and don't affect the closest-rank stat. Because `ice` never scores, it is kept out of `TOP_WORD_PINS` — pinning it would leave a rank nobody could reach.
 
 ## Known trade-offs
 
-- **`all-MiniLM-L6-v2` is a sentence model.** It captures *association* more than strict synonymy, and it is noticeably weak on bare nouns: sorted by similarity alone, `tulip`'s neighbours are `tummy`, `tut`, `turd`, `tux` and `oval`, with `flower` not arriving until rank 26. That is what `TOP_WORD_PINS` exists to paper over. I benchmarked `bge-small-en-v1.5` too — it had a higher noise floor (`~0.55` for unrelated words) and a narrower spread, so MiniLM gives a better game curve.
+- **`all-MiniLM-L6-v2` is a sentence model.** It captures *association* more than strict synonymy, and it is noticeably weak on bare nouns: sorted by similarity alone, `skating`'s neighbours run `skate`, `rink`, `skateboard`, `hockey` — and then `skid`, `ankle`, `gymnastic`, `ballet`, `chess`. That is what `TOP_WORD_PINS` exists to paper over. I benchmarked `bge-small-en-v1.5` too — it had a higher noise floor (`~0.55` for unrelated words) and a narrower spread, so MiniLM gives a better game curve.
 - **Spelling is checked, and typos are auto-corrected.** Guesses must appear in `assets/words.txt` (ENABLE, ~173k entries) and be a single word. Anything else is run through a one-edit search — insert, delete, swap or substitute a letter — and the best candidate is used, with the swap announced in the status line (*"cappucino" → "cappuccino"*). Candidates are ranked by real-world frequency from `assets/word-frequency.txt`, because edit distance alone can't distinguish `answer` from `ansae`. If nothing plausible turns up, the guess is rejected. If the lists fail to load, `looksLikeWord()` takes over as a permissive fallback. (The free Datamuse API can't be used here — it sends no CORS headers, so browsers block it.)
 - **The vocabulary is 10,000 words, not Contexto's ~100k.** Ranks are literal counts, so they are only as fine-grained as the list behind them: nothing can score worse than 10,001, and the answer's nearest neighbours land at 2–10 rather than 2–50. A 100k table would be ~1.6 MB and take about ten times as long to build, for a game that is usually solved in a dozen guesses.
 - **A guess is one plain word.** Whitespace, hyphens, digits, and leading or trailing punctuation are rejected before anything is scored. That is not just tidiness: `answer-`, `answer'` and `answer-answer` used to sail past the old `[a-z' -]` pattern, skip the dictionary entirely and get embedded as near-copies of the answer, so they out-ranked `question`. A single internal apostrophe is still allowed so contractions (`don't`, `o'clock`) work.
-- **Plurals and inflections count as one word.** `canonicalWord()` (in `word-forms.js`) strips a common ending (`-s`, `-es`, `-ies`, `-ed`, `-ing`, `-est`) and returns the first stem that is itself a dictionary word, so `answers`, `answered` and `answer` share a single slot on the board and any of them can solve it. The board still shows what she actually typed. `-er`/`-ly` are deliberately *not* stripped, since that would merge `corner` into `corn` and `letter` into `let`. A few unrelated pairs still collapse (`news` → `new`, `means` → `mean`), which is why the rank table is keyed by base form — `news` reports `new`'s rank rather than inventing its own.
+- **Plurals and inflections count as one word.** `canonicalWord()` (in `word-forms.js`) strips a common ending (`-s`, `-es`, `-ies`, `-ed`, `-ing`, `-est`) and returns the first candidate that is itself a dictionary word, so `answers`, `answered` and `answer` share a single slot on the board and any of them can solve it. The restored `e` is tried before the bare stem, because the answer proves why: `skating` shortens to `skat` — a real word, a card game — but the word being guessed is `skate`. `-er`/`-ly` are deliberately *not* stripped, since that would merge `corner` into `corn` and `letter` into `let`. A few unrelated pairs still collapse (`news` → `new`, `means` → `mean`), which is why the rank table is keyed by base form — `news` reports `new`'s rank rather than inventing its own.

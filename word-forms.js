@@ -39,13 +39,15 @@ export function canonicalWord(word, dictionary) {
 
     const candidates = [];
     if (replacement) candidates.push(stem + replacement);
+
+    // "skating" -> "skat" is a word too, but "skate" is the verb it came from;
+    // likewise "hoped" is "hope", not "hop". Try the restored `e` first so an
+    // -ing/-ed answer still collapses onto the word the player would type.
+    candidates.push(`${stem}e`);
     candidates.push(stem);
 
     // "stopped" -> "stopp" -> "stop"
     if (stem.at(-1) === stem.at(-2)) candidates.push(stem.slice(0, -1));
-
-    // "hiding" -> "hid" -> "hide"
-    candidates.push(`${stem}e`);
 
     for (const candidate of candidates) {
       if (dictionary.has(candidate)) return candidate;

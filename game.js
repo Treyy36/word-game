@@ -58,11 +58,12 @@ const EASTER_EGGS = new Map([
   ['rat', 'Berkley'],
   ['berkley', 'rat'],
   ['baby', ';)'],
+  ['ice', 'yes, but no'],
 ]);
 
 /** The secret word. Hard-coded as requested; `?word=foo` overrides it for testing. */
 const params = new URLSearchParams(location.search);
-const ANSWER = (params.get('word') || 'tulip').trim().toLowerCase();
+const ANSWER = (params.get('word') || 'skating').trim().toLowerCase();
 
 /* -------------------------------------------------------------------------- */
 /* DOM                                                                        */
@@ -81,9 +82,12 @@ const ui = {
   loaderBar: document.getElementById('loader-bar'),
   loaderText: document.getElementById('loader-text'),
   reveal: document.getElementById('reveal'),
-  note: document.getElementById('note'),
-  noteOpen: document.getElementById('note-open'),
-  noteClose: document.getElementById('note-close'),
+  snow: document.getElementById('snowfall'),
+  plan: document.getElementById('plan'),
+  planOpen: document.getElementById('plan-open'),
+  weatherBody: document.getElementById('weather-body'),
+  lightbox: document.getElementById('lightbox'),
+  lightboxImg: document.getElementById('lightbox-img'),
 };
 
 /* -------------------------------------------------------------------------- */
@@ -117,6 +121,10 @@ let revealed = false;
 
 /** Let the winning row land before the board fades away. */
 const REVEAL_DELAY = 1400;
+/** How long the flyer gets alone before the itinerary fades in beneath it. */
+const PLAN_DELAY = 2900;
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 /* -------------------------------------------------------------------------- */
 /* Model bootstrap                                                            */
@@ -757,7 +765,7 @@ function finish() {
 }
 
 /**
- * Fades the board out and the bouquet in. Safe to call repeatedly — the reveal
+ * Fades the board out and the winter scene in. Safe to call repeatedly — the reveal
  * only ever plays once per page load.
  */
 function showReveal() {
@@ -772,25 +780,254 @@ function showReveal() {
   requestAnimationFrame(() => {
     requestAnimationFrame(() => ui.reveal.classList.add('is-visible'));
   });
+
+  // Snow starts with the scene; the flyer drifts in over it and the itinerary
+  // follows underneath, in step with its CSS transition.
+  startSnow();
+  setTimeout(loadWeather, PLAN_DELAY);
 }
 
 /* -------------------------------------------------------------------------- */
-/* The card that came with the bouquet                                        */
+/* The winter scene                                                           */
 /* -------------------------------------------------------------------------- */
 
-function openNote() {
-  ui.note.hidden = false;
-  ui.note.scrollTop = 0;
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => ui.note.classList.add('is-visible'));
+/**
+ * Snow is painted on a canvas rather than faked with CSS: a few hundred flakes
+ * with their own fall speed, sway and shimmer is what makes it read as weather
+ * instead of a loop of dots.
+ */
+const snow = {
+  ctx: null,
+  sprite: null,
+  flakes: [],
+  frame: 0,
+  active: false,
+  running: false,
+  width: 0,
+  height: 0,
+  last: 0,
+};
+
+function makeFlake(width, height, seeded = false) {
+  const depth = Math.random(); // 0 = far away, 1 = close to the lens
+  return {
+    x: Math.random() * width,
+    y: seeded ? Math.random() * height : -30 - Math.random() * 80,
+    size: 1.4 + depth * 5.2,
+    speed: 16 + depth * 54,
+    drift: 10 + Math.random() * 26,
+    driftSpeed: 0.3 + Math.random() * 0.9,
+    phase: Math.random() * Math.PI * 2,
+    alpha: 0.3 + Math.random() * 0.55,
+  };
+}
+
+/** One soft round sprite drawn at every size — cheaper than a gradient per flake. */
+function snowSprite() {
+  const size = 64;
+  const sprite = document.createElement('canvas');
+  sprite.width = size;
+  sprite.height = size;
+
+  const ctx = sprite.getContext('2d');
+  const glow = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  glow.addColorStop(0, 'rgba(255, 255, 255, 1)');
+  glow.addColorStop(0.32, 'rgba(233, 244, 255, 0.86)');
+  glow.addColorStop(1, 'rgba(200, 225, 255, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, size, size);
+
+  return sprite;
+}
+
+function resizeSnow() {
+  const canvas = ui.snow;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+
+  snow.width = canvas.clientWidth || window.innerWidth;
+  snow.height = canvas.clientHeight || window.innerHeight;
+  canvas.width = Math.round(snow.width * dpr);
+  canvas.height = Math.round(snow.height * dpr);
+  snow.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  // One flake per ~14k CSS pixels, bounded so a phone stays smooth and a
+  // desktop still feels like a squall.
+  const count = Math.max(40, Math.min(170, Math.round((snow.width * snow.height) / 14000)));
+  snow.flakes = Array.from({ length: count }, () => makeFlake(snow.width, snow.height, true));
+}
+
+function drawSnow(delta, time) {
+  const { ctx } = snow;
+  ctx.clearRect(0, 0, snow.width, snow.height);
+
+  for (let i = 0; i < snow.flakes.length; i += 1) {
+    let flake = snow.flakes[i];
+
+    flake.y += flake.speed * delta;
+    flake.phase += flake.driftSpeed * delta;
+
+    if (flake.y - flake.size > snow.height) {
+      flake = snow.flakes[i] = makeFlake(snow.width, snow.height);
+    }
+
+    const x = flake.x + Math.sin(flake.phase) * flake.drift;
+    const shimmer = 0.74 + 0.26 * Math.sin(time / 620 + flake.phase * 2);
+
+    ctx.globalAlpha = flake.alpha * shimmer;
+    ctx.drawImage(
+      snow.sprite,
+      x - flake.size,
+      flake.y - flake.size,
+      flake.size * 2,
+      flake.size * 2,
+    );
+  }
+
+  ctx.globalAlpha = 1;
+}
+
+function animateSnow(time) {
+  const delta = snow.last ? Math.min(0.06, (time - snow.last) / 1000) : 0.016;
+  snow.last = time;
+
+  drawSnow(delta, time);
+  snow.frame = requestAnimationFrame(animateSnow);
+}
+
+function stopSnow() {
+  cancelAnimationFrame(snow.frame);
+  snow.frame = 0;
+  snow.running = false;
+  snow.last = 0;
+}
+
+function startSnow() {
+  if (!snow.active) {
+    snow.ctx = ui.snow.getContext('2d');
+    snow.sprite = snowSprite();
+    snow.active = true;
+
+    resizeSnow();
+    window.addEventListener('resize', () => {
+      resizeSnow();
+      if (!snow.running) drawSnow(0.016, 0);
+    });
+
+    // No point burning frames while the tab is in the background.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopSnow();
+      else if (snow.active) startSnow();
+    });
+  }
+
+  if (snow.running) return;
+
+  if (reduceMotion.matches) {
+    // A snow globe rather than a blizzard: one still frame, no animation loop.
+    drawSnow(0.016, 0);
+    return;
+  }
+
+  snow.running = true;
+  snow.frame = requestAnimationFrame(animateSnow);
+}
+
+/* -------------------------------------------------------------------------- */
+/* The itinerary                                                              */
+/* -------------------------------------------------------------------------- */
+
+const WEATHER = {
+  latitude: 36.1627,
+  longitude: -86.7816,
+  timezone: 'America/Chicago',
+};
+
+let weatherRequested = false;
+
+function formatClock(iso) {
+  const [hourText, minuteText] = (iso.split('T')[1] ?? '').split(':');
+  const hour = Number(hourText);
+  const suffix = hour >= 12 ? 'pm' : 'am';
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+  return `${hour12}:${minuteText} ${suffix}`;
+}
+
+function weatherTip(rain) {
+  if (rain >= 40) return 'rain is likely — bring an umbrella.';
+  return 'cool evening — perfect for a cardigan ;)';
+}
+
+function renderWeather(data) {
+  const hourly = data?.hourly;
+  if (!hourly?.time?.length) throw new Error('weather response missing hourly data');
+
+  // hourly.time[0] is midnight local, so index 17 is the 5:00 pm slot.
+  const slot = Math.min(17, hourly.time.length - 1);
+  const temp = Math.round(hourly.temperature_2m[slot]);
+  const feels = Math.round(hourly.apparent_temperature[slot]);
+  const rain = Math.round(hourly.precipitation_probability?.[slot] ?? 0);
+  const sunset = data.daily?.sunset?.[0];
+
+  ui.weatherBody.innerHTML = `
+    <div class="weather-main">
+      <span class="weather-temp">${temp}&deg;</span>
+      <div class="weather-side">
+        <span class="weather-at">at 5:00 pm</span>
+        <span class="weather-feels">feels like ${feels}&deg;</span>
+      </div>
+    </div>
+    <ul class="weather-stats">
+      <li><span>rain</span><strong>${rain}%</strong></li>
+      ${sunset ? `<li><span>sunset</span><strong>${formatClock(sunset)}</strong></li>` : ''}
+    </ul>
+    <p class="weather-tip">${weatherTip(rain)}</p>
+  `;
+}
+
+async function loadWeather() {
+  if (weatherRequested) return;
+  weatherRequested = true;
+
+  const query = new URLSearchParams({
+    latitude: String(WEATHER.latitude),
+    longitude: String(WEATHER.longitude),
+    hourly: 'temperature_2m,apparent_temperature,precipitation_probability',
+    daily: 'sunset',
+    temperature_unit: 'fahrenheit',
+    timezone: WEATHER.timezone,
+    forecast_days: '1',
+  });
+
+  try {
+    const response = await fetch(`https://api.open-meteo.com/v1/forecast?${query}`);
+    if (!response.ok) throw new Error(`weather request failed: ${response.status}`);
+    renderWeather(await response.json());
+  } catch (error) {
+    console.error(error);
+    const note = document.createElement('p');
+    note.className = 'weather-loading';
+    note.textContent = 'could not load the forecast — check your connection.';
+    ui.weatherBody.replaceChildren(note);
+  }
+}
+
+/** Jumps from the flyer down to the plan that is already sitting underneath it. */
+function showPlan() {
+  ui.plan.scrollIntoView({
+    behavior: reduceMotion.matches ? 'auto' : 'smooth',
+    block: 'start',
   });
 }
 
-function closeNote() {
-  ui.note.classList.remove('is-visible');
-  setTimeout(() => {
-    ui.note.hidden = true;
-  }, 420);
+function openLightbox(src, label) {
+  ui.lightboxImg.src = src;
+  ui.lightboxImg.alt = label ? `${label} menu` : 'menu';
+  ui.lightbox.hidden = false;
+}
+
+function closeLightbox() {
+  ui.lightbox.hidden = true;
+  ui.lightboxImg.removeAttribute('src');
 }
 
 async function handleGuess(event) {
@@ -875,11 +1112,16 @@ async function start() {
 
   ui.form.addEventListener('submit', handleGuess);
 
-  ui.noteOpen.addEventListener('click', openNote);
-  ui.noteClose.addEventListener('click', closeNote);
+  ui.planOpen.addEventListener('click', showPlan);
+  ui.lightbox.addEventListener('click', closeLightbox);
+
+  ui.plan.addEventListener('click', (event) => {
+    const thumb = event.target.closest('.menu-thumb');
+    if (thumb) openLightbox(thumb.dataset.full, thumb.dataset.label);
+  });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !ui.note.hidden) closeNote();
+    if (event.key === 'Escape' && !ui.lightbox.hidden) closeLightbox();
   });
 
   // Starts downloading immediately; awaited before the input unlocks.
@@ -895,7 +1137,7 @@ async function start() {
     ui.loader.hidden = true;
 
     // A reload mid-round resumes the board; a reload after the win puts the
-    // bouquet back rather than leaving a locked, empty game.
+    // winter scene back rather than leaving a locked, empty game.
     if (restoreProgress()) {
       revealAnswer();
       lockInput();
