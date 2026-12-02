@@ -162,16 +162,18 @@ That path uses the fallback curve, since the shipped table was built for a diffe
 Solving the riddle doesn't show a "you win" modal — it fades the board out and hands over the night in three beats:
 
 1. **snow.** `#snowfall` is a canvas, not a CSS loop. Each of up to 170 flakes gets its own size, fall speed, sway and shimmer, so it reads as weather instead of a loop of dots; one soft sprite is drawn at every size rather than building a gradient per flake. The loop stops while the tab is hidden, and `prefers-reduced-motion: reduce` gets a single still frame — a snow globe, not a blizzard.
-2. **the flyer.** `assets/datenight_flyer.webp` drifts in over the snow. It arrived as a WebP, so the extension matches the payload; a host would otherwise serve it as `image/jpeg` and leave the browser to sniff.
-3. **the plan.** The itinerary sits under the flyer in the same scroll and fades up once the flyer has had its moment, so a swipe — or `see the plan` — lands on the timeline and the forecast.
+2. **the poster.** `assets/datenight_flyer.webp` drifts in over the snow and then keeps moving: a slow float (`flyer-drift`) and a sweep of light across it (`flyer-sweep`). It arrived as a WebP, so the extension matches the payload; a host would otherwise serve it as `image/jpeg` and leave the browser to sniff.
+3. **the hand-off.** `PLAN_DELAY` later `.reveal` gains `is-plan`: the copy fades and collapses, `.winter-stage` releases its `100dvh`, and the poster shrinks into a stub while the itinerary rises into the space it leaves. The same `<img>` does both jobs, so there is no second copy to cross-fade — and the stub is still a button that opens the flyer full size.
+4. **the plan.** The itinerary's heading, timeline and forecast are already in the same scroll, so they simply arrive under the poster instead of below a separate screen.
 
-Timing lives in two constants in `game.js`:
+Timing lives in three constants in `game.js`:
 - `REVEAL_DELAY` (1400 ms) — how long the winning row stays on screen before the fade
-- `PLAN_DELAY` (2900 ms) — when the forecast request fires; the CSS `transition-delay` on `.plan` matches it
+- `WEATHER_DELAY` (2600 ms) — when the forecast request fires, as the plan starts fading in
+- `PLAN_DELAY` (4200 ms) — when the poster hands off to the plan. `see the plan` triggers it early, and the hand-off is skipped if the player already scrolled past the poster. Under `prefers-reduced-motion` it happens immediately.
 
 ## The itinerary
 
-`#plan` is the plan screen: a loose timeline (pickup around 5:30, skating at The Outfield, dinner at Dicey's, dessert at Culture Club, a possible Landry & LJ cameo, home around 8:30), one caveat line about the skate slot deciding the order, and a live forecast. Tapping the flyer above opens it full size in the lightbox.
+`#plan` is the plan screen: a loose timeline (pickup around 5:30, skating at The Outfield, dinner at Dicey's, dessert at Culture Club, a possible Landry & LJ cameo, home around 8:30), one caveat line about the skate slot deciding the order, and a live forecast. Tapping the poster stub above opens the flyer full size in the lightbox.
 
 The forecast is pulled for the plan's own night, not for today. `WEATHER` in `game.js` carries the date and hour:
 

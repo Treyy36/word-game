@@ -83,7 +83,6 @@ const ui = {
   loaderText: document.getElementById('loader-text'),
   reveal: document.getElementById('reveal'),
   snow: document.getElementById('snowfall'),
-  plan: document.getElementById('plan'),
   planOpen: document.getElementById('plan-open'),
   weatherBody: document.getElementById('weather-body'),
   lightbox: document.getElementById('lightbox'),
@@ -118,11 +117,14 @@ let bestRank = Number.POSITIVE_INFINITY;
 let gameOver = false;
 let busy = false;
 let revealed = false;
+let planEntered = false;
 
 /** Let the winning row land before the board fades away. */
 const REVEAL_DELAY = 1400;
-/** How long the flyer gets alone before the itinerary fades in beneath it. */
-const PLAN_DELAY = 2900;
+/** How long the poster owns the screen before it hands off to the itinerary. */
+const PLAN_DELAY = 4200;
+/** When the forecast request fires — as the plan starts fading in. */
+const WEATHER_DELAY = 2600;
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -782,9 +784,26 @@ function showReveal() {
   });
 
   // Snow starts with the scene; the flyer drifts in over it and the itinerary
-  // follows underneath, in step with its CSS transition.
+  // follows underneath.
   startSnow();
-  setTimeout(loadWeather, PLAN_DELAY);
+  setTimeout(loadWeather, WEATHER_DELAY);
+
+  // After the poster has had its moment it shrinks into a stub and the plan
+  // rises into the space it leaves. Scrolling early skips the hand-off.
+  if (reduceMotion.matches) {
+    enterPlan();
+  } else {
+    setTimeout(() => {
+      if (ui.reveal.scrollTop < 24) enterPlan();
+    }, PLAN_DELAY);
+  }
+}
+
+/** Hands the screen from the poster to the itinerary. Safe to call repeatedly. */
+function enterPlan() {
+  if (planEntered) return;
+  planEntered = true;
+  ui.reveal.classList.add('is-plan');
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1039,12 +1058,9 @@ async function loadWeather() {
   }
 }
 
-/** Jumps from the flyer down to the plan that is already sitting underneath it. */
+/** The poster's button: skip the hand-off and go straight to the plan. */
 function showPlan() {
-  ui.plan.scrollIntoView({
-    behavior: reduceMotion.matches ? 'auto' : 'smooth',
-    block: 'start',
-  });
+  enterPlan();
 }
 
 function openLightbox(src, label) {
