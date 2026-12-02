@@ -83,7 +83,6 @@ const ui = {
   loaderText: document.getElementById('loader-text'),
   reveal: document.getElementById('reveal'),
   snow: document.getElementById('snowfall'),
-  planOpen: document.getElementById('plan-open'),
   weatherBody: document.getElementById('weather-body'),
 };
 
@@ -1052,11 +1051,6 @@ async function loadWeather() {
   }
 }
 
-/** The poster's button: skip the hand-off and go straight to the plan. */
-function showPlan() {
-  enterPlan();
-}
-
 async function handleGuess(event) {
   event.preventDefault();
   if (gameOver || busy || !answerVector) return;
@@ -1138,8 +1132,6 @@ async function start() {
   ui.answerSlots.textContent = '?'.repeat(ANSWER.length);
 
   ui.form.addEventListener('submit', handleGuess);
-
-  ui.planOpen.addEventListener('click', showPlan);
 
   // Starts downloading immediately; awaited before the input unlocks.
   const wordListsLoad = loadWordLists();

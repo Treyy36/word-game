@@ -471,9 +471,9 @@ html.revealed .app {
   padding: 30px 18px 26px;
   text-align: center;
   transition:
-    opacity 0.55s ease,
-    filter 0.55s ease,
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 1.1s ease,
+    filter 1.1s ease,
+    transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .winter-inner {
@@ -501,7 +501,6 @@ html.revealed .app {
 .reveal.is-visible .winter-inner > *:nth-child(2) { transition-delay: 0.45s; }
 .reveal.is-visible .winter-inner > *:nth-child(3) { transition-delay: 0.8s; }
 .reveal.is-visible .winter-inner > *:nth-child(4) { transition-delay: 1.6s; }
-.reveal.is-visible .winter-inner > *:nth-child(5) { transition-delay: 1.9s; }
 
 /* The poster drifts while it owns the screen, with a slow sweep of light. */
 .flyer {
@@ -530,9 +529,9 @@ html.revealed .app {
   display: block;
   width: auto;
   max-width: min(92vw, 460px);
-  /* Whatever the copy above and the button below leave of the screen. */
-  max-height: calc(100vh - 248px);
-  max-height: calc(100dvh - 248px);
+  /* Whatever the copy above leaves of the screen. */
+  max-height: calc(100vh - 182px);
+  max-height: calc(100dvh - 182px);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 14px;
   box-shadow:
@@ -595,35 +594,6 @@ html.revealed .app {
   color: #a9c8ff;
 }
 
-.reveal-cta {
-  margin-top: 20px;
-  padding: 12px 28px;
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: #eaf1fb;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 999px;
-  cursor: pointer;
-  backdrop-filter: blur(6px);
-  transition:
-    opacity 0.9s ease,
-    transform 0.3s ease,
-    background 0.2s ease,
-    border-color 0.2s ease;
-}
-
-.reveal-cta:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.5);
-}
-
-.reveal-cta:active {
-  transform: translateY(1px);
-}
-
 /* Phase two: the whole poster dissolves where it stands and the plan — already
    sitting underneath — takes over. No gap, no rolling content. */
 .reveal.is-plan .winter-stage {
@@ -641,20 +611,19 @@ html.revealed .app {
 
 /* Itinerary ------------------------------------------------------------- */
 
-/* The plan sits below the flyer and slides up once the flyer has had its
-   moment. It is part of the same scroll, so a swipe up brings the flyer back. */
+/* The plan waits under the poster and fades in as it dissolves. */
 .plan {
   position: relative;
   z-index: 1;
   opacity: 0;
   transform: translateY(12px);
-  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 1.4s ease, transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .reveal.is-plan .plan {
   opacity: 1;
   transform: none;
-  transition-delay: 0.18s;
+  transition-delay: 0.36s;
 }
 
 .plan-scroll {

@@ -163,13 +163,15 @@ Solving the riddle doesn't show a "you win" modal — it fades the board out and
 
 1. **snow.** `#snowfall` is a canvas, not a CSS loop. Each of up to 170 flakes gets its own size, fall speed, sway and shimmer, so it reads as weather instead of a loop of dots; one soft sprite is drawn at every size rather than building a gradient per flake. The loop stops while the tab is hidden, and `prefers-reduced-motion: reduce` gets a single still frame — a snow globe, not a blizzard.
 2. **the poster.** `assets/datenight_flyer.webp` fills the screen over the snow and keeps moving: a slow float (`flyer-drift`) and a sweep of light across it (`flyer-sweep`). It arrived as a WebP, so the extension matches the payload; a host would otherwise serve it as `image/jpeg` and leave the browser to sniff.
-3. **the hand-off.** `PLAN_DELAY` later `.reveal` gains `is-plan`: the whole poster — copy, button and image — fades, blurs and drifts up a touch while the itinerary fades in underneath, so the two cross-dissolve in place. The stage is absolutely positioned over the plan, so nothing has to move or collapse and the plan is never seen sliding through empty space.
+3. **the hand-off.** `PLAN_DELAY` later `.reveal` gains `is-plan`: the whole poster — copy and image — fades, blurs and drifts up a touch while the itinerary fades in underneath, so the two cross-dissolve in place. The stage is absolutely positioned over the plan, so nothing has to move or collapse and the plan is never seen sliding through empty space.
 4. **the plan.** Scrolling is locked while the poster owns the screen and handed to the plan at the hand-off; the timeline and forecast are already in place when it arrives.
 
 Timing lives in three constants in `game.js`:
 - `REVEAL_DELAY` (1400 ms) — how long the winning row stays on screen before the fade
 - `WEATHER_DELAY` (2600 ms) — when the forecast request fires, as the plan starts fading in
-- `PLAN_DELAY` (4200 ms) — when the poster hands off to the plan. `see the plan` triggers it early, and under `prefers-reduced-motion` it happens immediately.
+- `PLAN_DELAY` (4200 ms) — when the poster hands off to the plan; under `prefers-reduced-motion` it happens immediately
+
+The dissolve itself is pure CSS: the stage fades, blurs and scales over ~1.4s while `.plan` fades in a beat behind it.
 
 ## The itinerary
 
